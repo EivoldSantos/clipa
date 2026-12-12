@@ -34,7 +34,9 @@
           ]
         }
       ],
-      "expo-sqlite"
-    ]
+      "expo-sqlite",
+      "expo-router"
+    ],
+    "scheme": "salvarvideo"
   }
 }
