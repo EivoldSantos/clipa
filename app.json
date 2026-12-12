@@ -35,7 +35,8 @@
         }
       ],
       "expo-sqlite",
-      "expo-router"
+      "expo-router",
+      "./plugins/with-windows-cmake.js"
     ],
     "scheme": "salvarvideo"
   }
