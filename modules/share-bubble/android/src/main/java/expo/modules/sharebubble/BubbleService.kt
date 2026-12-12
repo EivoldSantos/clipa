@@ -105,7 +105,7 @@ class BubbleService : Service() {
       background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
       outlineProvider = ViewOutlineProvider.BACKGROUND
       clipToOutline = true
-      contentDescription = "Abrir Salvar Vídeo"
+      contentDescription = "Abrir Clipa"
       setOnTouchListener(DragListener())
     }
     bubbleParams.gravity = Gravity.TOP or Gravity.START

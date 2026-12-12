@@ -35,7 +35,7 @@ export default function Home() {
         </Pressable>
       </View>
 
-      <Text style={[styles.title, { color: colors.text }]}>Salvar vídeo</Text>
+      <Text style={[styles.title, { color: colors.text }]}>Clipa</Text>
       <TextInput
         style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
         placeholderTextColor={colors.placeholder}

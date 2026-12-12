@@ -5,7 +5,7 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
   <application>
-    <!-- Invisible trampoline: receives "Compartilhar > Salvar Vídeo", hands the text to JS, opens the app. -->
+    <!-- Invisible trampoline: receives "Compartilhar > Clipa", hands the text to JS, opens the app. -->
     <activity
       android:name=".ShareReceiverActivity"
       android:exported="true"
