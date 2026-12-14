@@ -78,7 +78,7 @@ class BubbleService : Service() {
     val notification = NotificationCompat.Builder(this, CHANNEL)
       .setSmallIcon(android.R.drawable.stat_sys_download_done)
       .setContentTitle("Bolha ativa")
-      .setContentText("Copie um link do TikTok e toque na bolha para baixar.")
+      .setContentText("Copie um link do TikTok ou do X e toque na bolha para baixar.")
       .setOngoing(true)
       .setContentIntent(open)
       .addAction(0, "Desligar", stop)

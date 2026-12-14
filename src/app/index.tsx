@@ -42,12 +42,12 @@ export default function Home() {
         keyboardAppearance={scheme}
         value={url}
         onChangeText={setUrl}
-        placeholder="Cole o link do TikTok"
+        placeholder="Cole o link do TikTok ou do X"
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"
         editable={!busy}
-        accessibilityLabel="Link do TikTok"
+        accessibilityLabel="Link do vídeo"
       />
       <Pressable
         style={[styles.button, { backgroundColor: colors.button }, (busy || !url.trim()) && styles.disabled]}

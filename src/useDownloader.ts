@@ -2,9 +2,9 @@ import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import ShareBubble from '../modules/share-bubble';
-import { saveTikTok } from './download';
+import { saveVideo } from './download';
 import { store } from './storage';
-import { normalizeTikTokUrl } from './tiktok';
+import { detectLink } from './links';
 
 // Android only grants clipboard access once the window has focus, slightly after "active".
 const FOCUS_DELAY_MS = 400;
@@ -23,9 +23,10 @@ export function useDownloader() {
     setError('');
     setUrl(raw);
     try {
-      const r = await saveTikTok(raw, setStatus);
+      const r = await saveVideo(raw, setStatus, { quality: store.getSetting('quality') === 'min' ? 'min' : 'max' });
       store.markDownloaded(r.link, r.videoId);
-      setStatus(`Salvo na galeria via ${r.source} (${(r.bytes / 1048576).toFixed(1)} MB)${r.author ? ` — vídeo de @${r.author}` : ''}.`);
+      const what = r.count > 1 ? `${r.count} vídeos salvos` : 'Salvo';
+      setStatus(`${what} na galeria via ${r.source} (${(r.bytes / 1048576).toFixed(1)} MB)${r.author ? ` — de @${r.author}` : ''}.`);
       setUrl('');
     } catch (e) {
       console.error('[saver] erro:', e);
@@ -58,9 +59,9 @@ function useAutoSources(download: (link: string) => void, notify: (message: stri
       await new Promise((r) => setTimeout(r, FOCUS_DELAY_MS));
       let link: string;
       try {
-        link = normalizeTikTokUrl(await Clipboard.getStringAsync());
+        link = detectLink(await Clipboard.getStringAsync()).url;
       } catch {
-        if (fromBubble) notifyRef.current('Copie um link do TikTok e toque na bolha de novo.');
+        if (fromBubble) notifyRef.current('Copie um link do TikTok ou do X e toque na bolha de novo.');
         return;
       }
       if (store.wasDownloaded(link)) {

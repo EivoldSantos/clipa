@@ -47,7 +47,7 @@ export default function Settings() {
       <Row
         colors={colors}
         title="Baixar automaticamente ao abrir"
-        subtitle="Se houver um link do TikTok copiado que ainda não foi baixado, o download começa sozinho."
+        subtitle="Se houver um link do TikTok ou do X copiado que ainda não foi baixado, o download começa sozinho."
         value={autoDownload}
         onChange={(v) => {
           setAutoDownload(v);
@@ -108,7 +108,7 @@ function BubbleSettings({ colors }: { colors: Palette }) {
       <Row
         colors={colors}
         title="Bolha flutuante"
-        subtitle="Uma bolha fica sobre os outros apps. Copie um link do TikTok e toque nela para baixar."
+        subtitle="Uma bolha fica sobre os outros apps. Copie um link do TikTok ou do X e toque nela para baixar."
         value={on}
         onChange={(v) => {
           if (v) {
