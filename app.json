@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.example.salvarvideo"
+      "bundleIdentifier": "com.eivoldsantos.clipa"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,16 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.example.salvarvideo"
+      "package": "com.eivoldsantos.clipa",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_MEDIA_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -48,8 +57,13 @@
       ],
       "expo-sqlite",
       "expo-router",
-      "./plugins/with-windows-cmake.js"
+      "./plugins/with-windows-cmake.js",
+      "./plugins/with-play-store.js",
+      "./plugins/with-release-signing.js"
     ],
-    "scheme": "salvarvideo"
+    "scheme": "clipa",
+    "extra": {
+      "bubble": false
+    }
   }
 }

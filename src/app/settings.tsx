@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import Constants from 'expo-constants';
 import ShareBubble from '../../modules/share-bubble';
 import { store } from '../storage';
 import { Palette, useTheme } from '../theme';
 
 const NEEDS_NOTIFICATION_PERMISSION = Platform.OS === 'android' && Number(Platform.Version) >= 33;
+// Store builds ship without the bubble (app.json extra.bubble = false); see plugins/with-play-store.js.
+const BUBBLE_ENABLED = Constants.expoConfig?.extra?.bubble !== false;
 const IS_XIAOMI = /xiaomi|redmi|poco/i.test(String((Platform.constants as { Manufacturer?: string } | undefined)?.Manufacturer ?? ''));
 
 export default function Settings() {
@@ -23,11 +26,12 @@ export default function Settings() {
           store.setSetting('autoDownload', v ? '1' : '0');
         }}
       />
-      {ShareBubble ? (
-        <BubbleSettings colors={colors} />
-      ) : (
-        <Text style={[styles.subtitle, { color: colors.muted }]}>A bolha flutuante só funciona no app Android instalado.</Text>
-      )}
+      {BUBBLE_ENABLED &&
+        (ShareBubble ? (
+          <BubbleSettings colors={colors} />
+        ) : (
+          <Text style={[styles.subtitle, { color: colors.muted }]}>A bolha flutuante só funciona no app Android instalado.</Text>
+        ))}
     </ScrollView>
   );
 }
