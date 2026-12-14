@@ -37,6 +37,25 @@ assert.deepEqual(info.urls, ['https://v16.tiktokcdn.com/a.mp4', 'https://v16.tik
 assert.equal(info.author, 'fulano');
 assert.throws(() => extractVideoInfo('<html></html>'), TikTokError);
 
+// Quality order, shaped like the real desktop page (Dec 2026)
+const gear = (name: string, codec: string, w: number, h: number, br: number) => ({
+  GearName: name, CodecType: codec, Bitrate: br, PlayAddr: { Width: w, Height: h, UrlList: [`https://v16.tiktokcdn.com/${name}.mp4`] },
+});
+const desktop = structuredClone(payload);
+Object.assign(desktop.__DEFAULT_SCOPE__['webapp.video-detail'].itemInfo.itemStruct.video, {
+  playAddr: 'https://v16.tiktokcdn.com/normal_720.mp4', width: 960, height: 720, bitrate: 1311737,
+  bitrateInfo: [
+    gear('normal_720', 'h264', 960, 720, 1311737),
+    gear('lowest_1080', 'h265_hvc1', 1440, 1080, 1062281),
+    gear('lower_720', 'h265_hvc1', 960, 720, 716123),
+    gear('540', 'h265_hvc1', 768, 576, 550521),
+  ],
+});
+const desktopHtml = `<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">${JSON.stringify(desktop)}</script>`;
+const names = (q: 'max' | 'min') => extractVideoInfo(desktopHtml, q).urls.map((u) => u.split('/').pop());
+assert.deepEqual(names('max'), ['lowest_1080.mp4', 'normal_720.mp4', 'lower_720.mp4', '540.mp4']);
+assert.deepEqual(names('min'), ['540.mp4', 'lower_720.mp4', 'normal_720.mp4', 'lowest_1080.mp4']);
+
 // Mobile share page key
 const reflow = { __DEFAULT_SCOPE__: { 'webapp.reflow.video.detail': payload.__DEFAULT_SCOPE__['webapp.video-detail'] } };
 assert.equal(

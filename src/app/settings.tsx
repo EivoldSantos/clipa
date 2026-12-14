@@ -13,9 +13,37 @@ const IS_XIAOMI = /xiaomi|redmi|poco/i.test(String((Platform.constants as { Manu
 export default function Settings() {
   const { colors } = useTheme();
   const [autoDownload, setAutoDownload] = useState(store.getSetting('autoDownload') !== '0');
+  const [quality, setQuality] = useState(store.getSetting('quality') === 'min' ? 'min' : 'max');
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.container}>
+      <View style={[styles.row, { borderColor: colors.border, flexDirection: 'column', alignItems: 'stretch', gap: 4 }]}>
+        <Text style={[styles.title, { color: colors.text }]}>Qualidade do vídeo</Text>
+        <Text style={[styles.subtitle, { color: colors.muted }]}>
+          Máxima baixa a maior resolução disponível. Mínima gasta menos internet e espaço.
+        </Text>
+        <View style={[styles.segment, { borderColor: colors.border }]} accessibilityRole="radiogroup">
+          {(['max', 'min'] as const).map((q) => {
+            const selected = quality === q;
+            return (
+              <Pressable
+                key={q}
+                style={[styles.segmentItem, selected && { backgroundColor: colors.button }]}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  setQuality(q);
+                  store.setSetting('quality', q);
+                }}
+              >
+                <Text style={{ color: selected ? colors.buttonText : colors.text, fontWeight: '600' }}>
+                  {q === 'max' ? 'Máxima' : 'Mínima'}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
       <Row
         colors={colors}
         title="Baixar automaticamente ao abrir"
@@ -172,4 +200,6 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '700' },
   permission: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   smallButton: { borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12 },
+  segment: { flexDirection: 'row', borderWidth: 1, borderRadius: 10, padding: 3, marginTop: 8 },
+  segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
 });

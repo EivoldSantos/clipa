@@ -29,8 +29,20 @@ export function videoIdFrom(url: string): string {
 
 export type VideoInfo = { id: string; author: string; description: string; urls: string[] };
 
+export type Quality = 'max' | 'min';
+
+export type Variant = { urls: string[]; pixels: number; bitrate: number; h265: boolean };
+
+// Resolution first, then bitrate; h264 wins ties because it plays everywhere. Unknown sizes go last.
+// Every variant stays in the list, so a failing URL falls through to the next quality.
+export function sortByQuality(variants: Variant[], quality: Quality): Variant[] {
+  const dir = quality === 'min' ? 1 : -1;
+  const size = (v: Variant) => v.pixels || (quality === 'min' ? Infinity : 0);
+  return [...variants].sort((a, b) => dir * (size(a) - size(b)) || dir * (a.bitrate - b.bitrate) || Number(a.h265) - Number(b.h265));
+}
+
 // Reads the same page JSON the analysed APK used: __UNIVERSAL_DATA_FOR_REHYDRATION__ -> video.playAddr / bitrateInfo.
-export function extractVideoInfo(html: string): VideoInfo {
+export function extractVideoInfo(html: string, quality: Quality = 'max'): VideoInfo {
   const match = html.match(
     /<script\b[^>]*\bid\s*=\s*["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*>([\s\S]*?)<\/script\s*>/i,
   );
@@ -47,16 +59,16 @@ export function extractVideoInfo(html: string): VideoInfo {
   const video = item?.video;
   if (!video) throw new TikTokError('Não encontrei o vídeo nessa página.');
 
-  // h264 first: plays everywhere. h265 kept as fallback.
-  const h264: string[] = [];
-  const h265: string[] = [];
-  if (typeof video.playAddr === 'string' && video.playAddr) h264.push(video.playAddr);
-  for (const variant of Array.isArray(video.bitrateInfo) ? video.bitrateInfo : []) {
-    const list: unknown[] = variant?.PlayAddr?.UrlList ?? [];
-    const target = String(variant?.CodecType ?? '').startsWith('h265') ? h265 : h264;
-    for (const u of list) if (typeof u === 'string' && u) target.push(u);
+  const variants: Variant[] = [];
+  if (typeof video.playAddr === 'string' && video.playAddr) {
+    variants.push({ urls: [video.playAddr], pixels: (video.width ?? 0) * (video.height ?? 0), bitrate: video.bitrate ?? 0, h265: String(video.codecType ?? '').startsWith('h265') });
   }
-  const urls = [...new Set([...h264, ...h265])].filter((u) => u.startsWith('https://'));
+  // Only the desktop page lists bitrateInfo (e.g. 1080p h265, 720p h264, 540p h265); the iPhone page has playAddr alone.
+  for (const v of Array.isArray(video.bitrateInfo) ? video.bitrateInfo : []) {
+    const urls = (v?.PlayAddr?.UrlList ?? []).filter((u: unknown) => typeof u === 'string' && u);
+    variants.push({ urls, pixels: (v?.PlayAddr?.Width ?? 0) * (v?.PlayAddr?.Height ?? 0), bitrate: v?.Bitrate ?? 0, h265: String(v?.CodecType ?? '').startsWith('h265') });
+  }
+  const urls = [...new Set(sortByQuality(variants, quality).flatMap((v) => v.urls))].filter((u) => u.startsWith('https://'));
   if (!urls.length) throw new TikTokError('O TikTok não forneceu URL de vídeo nessa página.');
 
   return {
